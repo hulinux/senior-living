@@ -2,7 +2,6 @@
 interface Props {}
 
 const { } = Astro.props;
-const year = new Date().getFullYear();
 ---
 
 <footer class="bg-purple-700 text-white py-8">  <!-- Reduced from py-16 to py-8 -->
@@ -66,7 +65,10 @@ const year = new Date().getFullYear();
         </div>
       </div>
       <div class="mt-8 pt-8 border-t border-purple-600 text-center text-sm text-purple-200">
-        <p> {{ year }} 北京鼎泰养老服务有限公司. </p>
+        <p> <span id="site-year">2026</span> 北京鼎泰养老服务有限公司. </p>
+        <script>
+          document.getElementById("site-year").textContent = new Date().getFullYear();
+        </script>
         <div class="flex items-center justify-center gap-4">
           <a href="https://beian.miit.gov.cn/" target="_blank">京ICP备2026079248号-1</a>
           <a href="https://www.beian.gov.cn/" target="_blank" class="inline-flex items-center gap-1.5">
