@@ -111,6 +111,7 @@ import DefaultLayout from '../layouts/DefaultLayout.astro';
             <div class="text-center px-6">
               <p class="text-base text-gray-900 dark:text-white">北京市石景山区香山南路105号院1号楼2层248号</p>
               <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">公司位置（地图暂不可用）</p>
+              <p id="tdt-map-err" class="mt-2 text-xs text-gray-400 dark:text-gray-500"></p>
             </div>
           </div>
         </div>
@@ -120,7 +121,7 @@ import DefaultLayout from '../layouts/DefaultLayout.astro';
             const el = document.getElementById("tdt-map");
             const fb = document.getElementById("tdt-map-fallback");
             const CENTER = [39.94287, 116.20319];
-            const ADDR = "北京鼎泰养老服务有限公司<br>北京市石景山区香山南路105号院1号楼2层248号";
+            const ADDR = "北京市石景山区香山南路105号院1号楼2层248号";
             (async () => {
               try {
                 const res = await fetch("/__map-config.json", { cache: "no-store" });
@@ -135,10 +136,15 @@ import DefaultLayout from '../layouts/DefaultLayout.astro';
                 L.tileLayer(turl("vec"), Object.assign({ attribution: "&copy; 天地图 tianditu.gov.cn" }, opts)).addTo(map);
                 L.tileLayer(turl("cva"), opts).addTo(map);
                 L.marker(CENTER).addTo(map).bindPopup(ADDR).openPopup();
+                const probe = turl("vec").replace("{z}", "10").replace("{y}", "576").replace("{x}", "873").replace("{s}", "0");
+                const pr = await fetch(probe, { cache: "no-store" });
+                if (!pr.ok) throw new Error("天地图瓦片服务 HTTP " + pr.status);
                 el.classList.remove("hidden");
                 fb.classList.add("hidden");
               } catch (e) {
                 console.warn("天地图加载失败:", e);
+                const err = document.getElementById("tdt-map-err");
+                if (err) err.textContent = "原因：" + e.message + "（可刷新重试；若持续失败请检查网络或联系管理员）";
               }
             })();
           })();
