@@ -67,8 +67,14 @@ const { } = Astro.props;
       <div class="mt-8 pt-8 border-t border-purple-600 text-center text-sm text-purple-200">
         <p> 2025 北京鼎泰养老服务有限公司. </p>
         <div class="flex items-center justify-center gap-4">
-          <a href="https://beian.miit.gov.cn/" target="_blank">京ICP备2026079248号-1</a>
-          <a href="https://www.beian.gov.cn/" target="_blank">京公网安备11010702003485号</a>
+          <a href="https://beian.miit.gov.cn/" target="_blank" class="inline-flex items-center gap-1.5">
+            <img src="/images/beian/icp.svg" alt="ICP备案" class="h-5 w-auto" />
+            京ICP备2026079248号-1
+          </a>
+          <a href="https://www.beian.gov.cn/" target="_blank" class="inline-flex items-center gap-1.5">
+            <img src="/images/beian/gongan.png" alt="公安备案" class="h-5 w-auto" />
+            京公网安备11010702003485号
+          </a>
         </div>
       </div>
     </div>
