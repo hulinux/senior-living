@@ -1,4 +1,6 @@
 ---
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 import DefaultLayout from '../layouts/DefaultLayout.astro';
 ---
 
@@ -97,28 +99,50 @@ import DefaultLayout from '../layouts/DefaultLayout.astro';
               </div>
               <div class="ml-4">
                 <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">公司地址</h3>
-                <p class="mt-1 text-base text-gray-900 dark:text-white">重庆市两江新区天宫殿街道庐山大道50号</p>
-                <p class="text-sm text-gray-500 dark:text-gray-400">邮编：401121</p>
+                <p class="mt-1 text-base text-gray-900 dark:text-white">北京市石景山区香山南路105号院1号楼2层248号</p>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Map Placeholder -->
-        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden">
-          <a 
-            href="https://map.baidu.com/search/%E9%87%8D%E5%BA%86%E5%B8%82%E4%B8%A4%E6%B1%9F%E6%96%B0%E5%8C%BA%E5%A4%A9%E5%AE%AB%E6%AE%BF%E8%A1%97%E9%81%93%E5%BA%90%E5%B1%B1%E5%A4%A7%E9%81%9350%E5%8F%B7/@11861732.125,3433295,19z?querytype=s&da_src=shareurl&wd=%E9%87%8D%E5%BA%86%E5%B8%82%E4%B8%A4%E6%B1%9F%E6%96%B0%E5%8C%BA%E5%A4%A9%E5%AE%AB%E6%AE%BF%E8%A1%97%E9%81%93%E5%BA%90%E5%B1%B1%E5%A4%A7%E9%81%9350%E5%8F%B7&c=132&src=0&pn=0&sug=0&l=19&b=(11861372.125,3433090.25;11862092.125,3433499.75)&from=webmap&biz_forward=%7B%22scaler%22:1,%22styles%22:%22pl%22%7D&device_ratio=1"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="h-64 bg-gray-200 dark:bg-gray-700 flex items-center justify-center hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors cursor-pointer block"
-          >
-            <img 
-              src="/images/location.png" 
-              alt="公司位置地图" 
-              class="h-full w-full object-cover"
-            />
-          </a>
+        <!-- 公司位置地图（天地图；key 经 /__map-config.json 运行时下发，不进源码/静态资源） -->
+        <div class="relative bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden">
+          <div id="tdt-map" class="h-80 w-full hidden"></div>
+          <div id="tdt-map-fallback" class="h-80 bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+            <div class="text-center px-6">
+              <p class="text-base text-gray-900 dark:text-white">北京市石景山区香山南路105号院1号楼2层248号</p>
+              <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">公司位置（地图暂不可用）</p>
+            </div>
+          </div>
         </div>
+        <script>
+          (() => {
+            const el = document.getElementById("tdt-map");
+            const fb = document.getElementById("tdt-map-fallback");
+            const CENTER = [39.94287, 116.20319];
+            const ADDR = "北京鼎泰养老服务有限公司<br>北京市石景山区香山南路105号院1号楼2层248号";
+            (async () => {
+              try {
+                const res = await fetch("/__map-config.json", { cache: "no-store" });
+                if (!res.ok) throw new Error("map-config " + res.status);
+                const tk = (await res.json()).tiandituKey;
+                if (!tk) throw new Error("missing tiandituKey");
+                const map = L.map(el, { center: CENTER, zoom: 16 });
+                const turl = (layer) =>
+                  "https://{s}.tianditu.gov.cn/" + layer + "_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=" + layer +
+                  "&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=" + tk;
+                const opts = { subdomains: ["0", "1", "2", "3", "4", "5", "6", "7"], maxZoom: 18 };
+                L.tileLayer(turl("vec"), Object.assign({ attribution: "&copy; 天地图 tianditu.gov.cn" }, opts)).addTo(map);
+                L.tileLayer(turl("cva"), opts).addTo(map);
+                L.marker(CENTER).addTo(map).bindPopup(ADDR).openPopup();
+                el.classList.remove("hidden");
+                fb.classList.add("hidden");
+              } catch (e) {
+                console.warn("天地图加载失败:", e);
+              }
+            })();
+          })();
+        </script>
       </div>
     </div>
   </main>
